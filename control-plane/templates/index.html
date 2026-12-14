@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ycrypt - The Ultimate Network Sinkhole</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        /* Homepage specific styles to supplement styles.css */
+        
+        .home-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+        }
+
+        /* Typography extensions for hero */
+        .hero-title { font-size: 72px; font-weight: 800; line-height: 1.1; margin-bottom: 24px; text-align: center; color: var(--ink-deep); letter-spacing: -0.04em; }
+        .hero-subtitle { color: var(--charcoal); font-size: 22px; margin-bottom: 40px; text-align: center; max-width: 700px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+        
+        .gradient-text {
+            background: linear-gradient(to right, var(--ink-deep), var(--charcoal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 100px 0 100px 0;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .terminal-snippet {
+            margin: 40px auto 0 auto;
+            background: var(--surface-soft);
+            border: 1px solid var(--hairline-strong); border-radius: 12px;
+            padding: 16px 20px; font-family: ui-monospace, monospace; font-size: 14px;
+            color: var(--charcoal); display: inline-block;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .terminal-snippet span.cmd { color: var(--ink-deep); font-weight: 500; }
+
+        /* Unified Visual Stage (Light Mode) */
+        .visual-stage-container {
+            perspective: 1200px;
+            width: 100%; height: 500px;
+            position: relative; margin-top: 80px;
+        }
+        .visual-stage {
+            width: 100%; height: 100%; position: relative;
+            transform-style: preserve-3d;
+            transform: rotateY(-12deg) rotateX(5deg) translateZ(0);
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .visual-stage:hover { transform: rotateY(0deg) rotateX(0deg) translateZ(0); }
+
+        /* The Realistic Phone Mockup */
+        .pro-phone {
+            position: absolute; top: 0px; left: 10%;
+            width: 280px; height: 560px;
+            background: #fff; border: 12px solid #e5e5e5; border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.1), inset 0 0 0 2px var(--hairline), inset 0 0 0 6px #fff;
+            overflow: hidden; z-index: 10;
+        }
+        .phone-notch {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 120px; height: 28px; background: #e5e5e5;
+            border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; z-index: 20;
+        }
+        .phone-screen { width: 100%; height: 100%; background: #fafafa; position: relative; overflow: hidden; }
+        .article-scroll {
+            width: 100%; padding: 48px 16px 16px 16px; box-sizing: border-box;
+            display: flex; flex-direction: column; gap: 20px;
+            transform: translateY(0); transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .content-block { background: #fff; padding: 16px; border-radius: 12px; border: 1px solid var(--hairline); box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .skel-img { height: 120px; background: var(--surface-soft); border-radius: 8px; margin-bottom: 12px; }
+        .skel-title { height: 24px; width: 70%; background: var(--hairline-strong); border-radius: 4px; margin-bottom: 8px; }
+        .skel-line { height: 10px; width: 100%; background: var(--hairline); border-radius: 4px; margin-bottom: 6px; }
+        .skel-line.short { width: 60%; }
+
+        .ad-container { width: 100%; height: 140px; border-radius: 12px; overflow: hidden; transition: height 0.5s cubic-bezier(0.5, 0, 0, 1), opacity 0.3s; }
+        .ad-banner { width: 100%; height: 100%; background: linear-gradient(135deg, #ef4444, #b91c1c); display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; letter-spacing: 1px; }
+        .ad-destroyed { height: 0 !important; opacity: 0 !important; margin: 0 !important; border: 0 !important; }
+
+        /* The ycrypt Server Node */
+        .node-server {
+            position: absolute; top: 250px; left: 70%;
+            transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 15;
+        }
+        .node-icon {
+            width: 80px; height: 80px; background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--hairline-strong); border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); position: relative; transition: all 0.2s; backdrop-filter: blur(12px);
+        }
+        .node-label {
+            margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--ink-deep);
+            background: rgba(255, 255, 255, 0.8); padding: 6px 12px; border-radius: 8px;
+            backdrop-filter: blur(8px); border: 1px solid var(--hairline-strong); box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .node-sub { font-size: 12px; color: var(--charcoal); margin-top: 8px; font-family: ui-monospace, monospace; font-weight: 500; }
+
+        .shield-flash { animation: shieldPulse 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes shieldPulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); border-color: #ef4444; transform: scale(1.1); }
+            100% { box-shadow: 0 0 40px 20px rgba(239, 68, 68, 0); border-color: var(--hairline-strong); transform: scale(1); }
+        }
+
+        .network-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 5; }
+        .net-path { fill: none; stroke: var(--hairline-strong); stroke-width: 2; stroke-dasharray: 4 6; animation: dash 20s linear infinite; }
+        @keyframes dash { to { stroke-dashoffset: -1000; } }
+
+        /* Sections & Bento Box Grids */
+        .section { padding: 100px 0; border-top: 1px solid var(--hairline); background: var(--surface-soft); }
+        .section-alt { background: var(--canvas); }
+        .bento-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px;
+        }
+        
+        .bento-card {
+            background: var(--surface-card);
+            border: 1px solid var(--hairline); border-radius: 24px;
+            padding: 40px; position: relative; overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+        }
+        .bento-card:hover { border-color: var(--hairline-strong); transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        
+        .card-icon { font-size: 32px; margin-bottom: 24px; display: inline-block; padding: 16px; background: var(--surface-soft); border-radius: 16px; border: 1px solid var(--hairline); }
+
+        .bento-wide { grid-column: span 2; }
+        
+        /* Deep Details Comparison Table */
+        .table-container { margin-top: 64px; border-radius: 24px; border: 1px solid var(--hairline); overflow: hidden; background: var(--surface-card); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 24px; border-bottom: 1px solid var(--hairline); }
+        th { background: var(--surface-soft); font-weight: 600; color: var(--ink-deep); }
+        tr:last-child td { border-bottom: none; }
+        .hl { color: var(--ink-deep); font-weight: 700; }
+        .bad { color: var(--terminal-red); }
+
+        /* 
+         * NATIVE CSS SCROLL-DRIVEN ANIMATIONS 
+         * ViewTimeline Entry & Exit Effects
+         */
+        @media (prefers-reduced-motion: no-preference) {
+            @supports ((animation-timeline: view()) and (animation-range: entry)) {
+                @keyframes scale-fade-in {
+                    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+                    to { opacity: 1; transform: translateY(0) scale(1); }
+                }
+
+                .scroll-reveal {
+                    animation: scale-fade-in auto both;
+                    animation-timeline: view();
+                    animation-range: entry 5% cover 25%;
+                }
+            }
+        }
+
+        /* Progressive Enhancement Fallback for unsupported browsers */
+        .scroll-reveal-fallback {
+            opacity: 0; transform: translateY(40px) scale(0.95);
+            transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .scroll-reveal-fallback.visible {
+            opacity: 1; transform: translateY(0) scale(1);
+        }
+
+        footer { border-top: 1px solid var(--hairline); padding: 60px 0; text-align: center; color: var(--body); }
+
+        @media (max-width: 900px) {
+            .hero-title { font-size: 48px; }
+            .bento-grid { grid-template-columns: 1fr; }
+            .bento-wide { grid-column: span 1; }
+            .visual-stage-container { transform: scale(0.8); height: 400px; margin-top: 0; }
+            .pro-phone { left: 5%; }
+            .node-server { left: 80%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="home-container">
+        <nav style="margin-top: 32px; padding-bottom: 16px; margin-bottom: 0; border-bottom: none;">
+            <div class="brand-header">ycrypt<span class="brand-sub">DNS</span></div>
+            <div class="nav-links">
+                <a href="/login" class="btn" style="width: auto;">Dashboard</a>
+            </div>
+        </nav>
+    </div>
+
+    <div class="hero">
+        <div class="home-container">
+            <h1 class="hero-title gradient-text">Absolute Network Control.</h1>
+            <p class="hero-subtitle">
+                ycrypt is a brutally fast, natively-compiled DNS sinkhole that kills ads, trackers, and malware before they ever reach your device. Zero telemetry.
+            </p>
+            <div style="display: flex; gap: 16px; justify-content: center;">
+                <a href="/login" class="btn" style="width: auto; padding: 14px 32px; font-size: 16px;">Dashboard</a>
+                <a href="#details" class="btn-outline" style="border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; padding: 14px 32px; font-size: 16px; font-weight: 500;">View Architecture</a>
+            </div>
+
+            <div class="terminal-snippet">
+                > <span class="cmd">curl -s https://ycrypt.duckdns.org/ca.crt | sudo cp /dev/stdin /usr/local/share/ca-certificates/</span>
+            </div>
+            
+            <div class="visual-stage-container">
+                <div class="visual-stage">
+                    <svg class="network-svg" id="svgCanvas">
+                        <defs>
+                            <filter id="glowRed" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur stdDeviation="8" result="blur" />
+                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+                        </defs>
+                        <!-- Phone to Server Path -->
+                        <path id="path-query" d="M 280 250 C 450 250 600 250 750 250" class="net-path" />
+                    </svg>
+
+                    <div class="pro-phone">
+                        <div class="phone-notch"></div>
+                        <div class="phone-screen">
+                            <div class="article-scroll" id="articleScroll">
+                                <div class="content-block"><div class="skel-img"></div><div class="skel-title"></div><div class="skel-line"></div><div class="skel-line short"></div></div>
+                                <div class="content-block"><div class="skel-title"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line short"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="node-server" id="serverNode">
+                        <div class="node-icon">🛡️</div>
+                        <div class="node-label">ycrypt Engine</div>
+                        <div class="node-sub" id="statIntercepts">0 BLOCKED</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="details" class="section">
+        <div class="home-container">
+            <h2 class="scroll-reveal" style="text-align: center; font-size: 40px; margin-bottom: 16px;">Engineered for Performance.</h2>
+            <p class="scroll-reveal" style="text-align: center; color: var(--body); font-size: 20px; max-width: 800px; margin: 0 auto;">Most adblockers run in your browser, consuming RAM and slowing down page loads. ycrypt runs at the network layer in pure Rust.</p>
+            
+            <div class="bento-grid">
+                <div class="bento-card scroll-reveal">
+                    <div class="card-icon">🦀</div>
+                    <h3>Rust Data Plane</h3>
+                    <p style="color: var(--body);">Compiled with Fat LTO and utilizing <code>mimalloc</code> for memory allocation. Achieves sub-millisecond query resolution using lock-free <code>DashMaps</code>.</p>
+                </div>
+                <div class="bento-card scroll-reveal">
+                    <div class="card-icon">📱</div>
+                    <h3>SNI Routing Profiles</h3>
+                    <p style="color: var(--body);">Unlike Pi-hole which relies on IP addresses, ycrypt intercepts TLS handshakes to dynamically profile Android Private DNS traffic over 5G.</p>
+                </div>
+                <div class="bento-card scroll-reveal">
+                    <div class="card-icon">🔐</div>
+                    <h3>On-the-fly TLS</h3>
+                    <p style="color: var(--body);">Dynamically generates signed TLS certificates instantly to securely intercept HTTPS ad traffic and serve empty payloads without browser warnings.</p>
+                </div>
+                <div class="bento-card bento-wide scroll-reveal">
+                    <div class="card-icon">⚡</div>
+                    <h3>Zero Browser Overhead</h3>
+                    <p style="color: var(--body);">Because the network itself drops the malicious packets, your phone or laptop never has to download, parse, or execute the JavaScript trackers. Battery life increases, and web pages load instantly.</p>
+                </div>
+                <div class="bento-card scroll-reveal">
+                    <div class="card-icon">📊</div>
+                    <h3>Absolute Telemetry</h3>
+                    <p style="color: var(--body);">Complete visibility into every packet leaving your network via the Python FastAPI Control Plane. View logs in real-time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section section-alt">
+        <div class="home-container">
+            <h2 class="scroll-reveal" style="text-align: center; font-size: 40px; margin-bottom: 16px;">The Deep Details</h2>
+            <p class="scroll-reveal" style="text-align: center; color: var(--body); font-size: 20px;">How ycrypt stacks up against the industry standard DNS sinkholes.</p>
+
+            <div class="table-container scroll-reveal">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>ycrypt DNS</th>
+                            <th>Pi-hole</th>
+                            <th>NextDNS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Core Architecture</td>
+                            <td><span class="hl">Rust + Python</span></td>
+                            <td>C (FTL) + PHP</td>
+                            <td>Go (Closed Source)</td>
+                        </tr>
+                        <tr>
+                            <td>Device Profiling (5G/LTE)</td>
+                            <td><span class="hl">Native SNI Inspection</span></td>
+                            <td class="bad">IP-based only</td>
+                            <td>App/DoH Required</td>
+                        </tr>
+                        <tr>
+                            <td>Memory Management</td>
+                            <td><span class="hl">mimalloc + Lock-free DashMaps</span></td>
+                            <td>Standard malloc</td>
+                            <td>Unknown</td>
+                        </tr>
+                        <tr>
+                            <td>HTTPS Interception</td>
+                            <td><span class="hl">Dynamic Certificate Generation</span></td>
+                            <td class="bad">No</td>
+                            <td class="bad">No</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="home-container">
+            ycrypt — The Unapologetically Private DNS.
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Progressive Enhancement Fallback for Scroll-Driven Animations
+            if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target); // Run once
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                document.querySelectorAll('.scroll-reveal').forEach(el => {
+                    // Switch to fallback class
+                    el.classList.remove('scroll-reveal');
+                    el.classList.add('scroll-reveal-fallback');
+                    observer.observe(el);
+                });
+            }
+
+            // Unified Animation Logic
+            const scrollArea = document.getElementById('articleScroll');
+            const svgCanvas = document.getElementById('svgCanvas');
+            const serverNode = document.getElementById('serverNode');
+            const statIntercepts = document.getElementById('statIntercepts');
+            const pathQuery = document.getElementById('path-query');
+            
+            // Dynamically update SVG path based on responsive positions
+            function updatePath() {
+                const phone = document.querySelector('.pro-phone').getBoundingClientRect();
+                const server = document.querySelector('.node-server').getBoundingClientRect();
+                const stage = document.querySelector('.visual-stage').getBoundingClientRect();
+                
+                const startX = (phone.left - stage.left) + phone.width;
+                const startY = (phone.top - stage.top) + (phone.height / 2);
+                
+                const endX = (server.left - stage.left) + (server.width / 2);
+                const endY = (server.top - stage.top) + (server.height / 2);
+
+                pathQuery.setAttribute('d', `M ${startX} ${startY} C ${startX + 100} ${startY} ${endX - 100} ${endY} ${endX} ${endY}`);
+            }
+            window.addEventListener('resize', updatePath);
+            setTimeout(updatePath, 100); // Initial set
+
+            const ns = "http://www.w3.org/2000/svg";
+            let scrollOffset = 0;
+            let intercepts = 0;
+
+            function buildArticle() {
+                const block = document.createElement('div');
+                block.className = 'content-block';
+                block.innerHTML = '<div class="skel-title"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line short"></div>';
+                return block;
+            }
+
+            function buildAd() {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'ad-container';
+                wrapper.innerHTML = '<div class="ad-banner">ADVERTISEMENT</div>';
+                return wrapper;
+            }
+
+            // The Core Loop
+            async function triggerSequence() {
+                const adNode = buildAd();
+                scrollArea.appendChild(adNode);
+                scrollArea.appendChild(buildArticle());
+
+                scrollOffset -= 160; 
+                scrollArea.style.transform = `translateY(${scrollOffset}px)`;
+
+                await new Promise(r => setTimeout(r, 800));
+
+                const packet = document.createElementNS(ns, "circle");
+                packet.setAttribute("r", "6");
+                packet.setAttribute("fill", "#ef4444");
+                packet.setAttribute("filter", "url(#glowRed)");
+                
+                const anim = document.createElementNS(ns, "animateMotion");
+                anim.setAttribute("dur", "0.4s");
+                anim.setAttribute("fill", "freeze");
+                
+                const mpath = document.createElementNS(ns, "mpath");
+                mpath.setAttribute("href", "#path-query");
+                anim.appendChild(mpath);
+                packet.appendChild(anim);
+                svgCanvas.appendChild(packet);
+
+                anim.addEventListener('endEvent', () => {
+                    serverNode.classList.remove('shield-flash');
+                    void serverNode.offsetWidth;
+                    serverNode.classList.add('shield-flash');
+
+                    // Packet Explosion (Server position is end of path)
+                    const explosion = document.createElementNS(ns, "circle");
+                    
+                    const endPoint = pathQuery.getPointAtLength(pathQuery.getTotalLength());
+                    explosion.setAttribute("cx", endPoint.x); 
+                    explosion.setAttribute("cy", endPoint.y);
+                    explosion.setAttribute("r", "5"); explosion.setAttribute("fill", "none");
+                    explosion.setAttribute("stroke", "#ef4444"); explosion.setAttribute("stroke-width", "4");
+                    
+                    const exR = document.createElementNS(ns, "animate");
+                    exR.setAttribute("attributeName", "r"); exR.setAttribute("from", "5"); exR.setAttribute("to", "40"); exR.setAttribute("dur", "0.3s");
+                    const exO = document.createElementNS(ns, "animate");
+                    exO.setAttribute("attributeName", "opacity"); exO.setAttribute("from", "1"); exO.setAttribute("to", "0"); exO.setAttribute("dur", "0.3s");
+                    
+                    explosion.appendChild(exR); explosion.appendChild(exO);
+                    svgCanvas.appendChild(explosion);
+                    packet.remove();
+
+                    setTimeout(() => explosion.remove(), 300);
+
+                    intercepts++;
+                    statIntercepts.innerText = `${intercepts} BLOCKED`;
+
+                    adNode.classList.add('ad-destroyed');
+                    
+                    scrollOffset += 160;
+                    scrollArea.style.transform = `translateY(${scrollOffset}px)`;
+
+                    setTimeout(() => {
+                        if(scrollArea.children.length > 8) {
+                            scrollArea.removeChild(scrollArea.firstChild);
+                            scrollArea.removeChild(scrollArea.firstChild);
+                            scrollOffset += 320;
+                            scrollArea.style.transition = 'none';
+                            scrollArea.style.transform = `translateY(${scrollOffset}px)`;
+                            setTimeout(() => scrollArea.style.transition = 'transform 1s cubic-bezier(0.25, 1, 0.5, 1)', 50);
+                        }
+                    }, 1000);
+                });
+            }
+
+            setInterval(triggerSequence, 3000);
+            setTimeout(triggerSequence, 500);
+        });
+    </script>
+</body>
+</html>

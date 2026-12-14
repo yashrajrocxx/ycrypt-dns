@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ycrypt - The Unapologetically Private DNS</title>
+    <style>
+        /* DESIGN-ollama.md Aesthetic System */
+        :root {
+            --primary: #000000;
+            --on-primary: #ffffff;
+            --ink: #000000;
+            --ink-deep: #090909;
+            --charcoal: #525252;
+            --body: #737373;
+            --mute: #a3a3a3;
+            --canvas: #ffffff;
+            --surface-soft: #fafafa;
+            --surface-card: #ffffff;
+            --hairline: #e5e5e5;
+            --hairline-strong: #d4d4d4;
+            
+            --font-display: "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--canvas);
+            color: var(--ink);
+            font-family: var(--font-body);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Container Layout */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            color: var(--ink-deep);
+            letter-spacing: 0;
+            margin-top: 0;
+        }
+
+        h1 {
+            font-size: 40px; /*46px*/
+            font-weight: 600;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-size: 30px;
+            font-weight: 500;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--hairline);
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        p {
+            color: var(--body);
+            font-size: 16px;
+            font-weight: 400;
+            margin-bottom: 24px;
+        }
+
+        .lead {
+            font-size: 20px;
+            line-height: 1.4;
+            color: var(--charcoal);
+            max-width: 700px;
+            margin: 0 auto 40px auto;
+        }
+
+        /* Buttons & CTA */
+        .cta-container {
+            margin-top: 32px;
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .btn-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary);
+            color: var(--on-primary);
+            font-size: 16px;
+            font-weight: 500;
+            text-decoration: none;
+            padding: 12px 32px;
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+            border: 1px solid var(--primary);
+        }
+
+        .btn-pill:hover {
+            background-color: var(--charcoal);
+            border-color: var(--charcoal);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 1px solid var(--hairline-strong);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--surface-soft);
+            color: var(--ink);
+            border-color: var(--ink);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 100px 0 64px 0;
+            text-align: center;
+        }
+
+        .brand-header {
+            font-family: var(--font-display);
+            font-size: 90px;  /* earlier was 80px */
+            font-weight: 700;
+            color: var(--ink-deep);
+            margin-bottom: 44px; /* 24px */
+            letter-spacing: -2px;
+            display: inline-flex;
+            align-items: flex-end;
+            line-height: 1;
+        }
+
+        .brand-sub {
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--mute);
+            margin-left: 4px;
+            letter-spacing: 0;
+            margin-bottom: 8px;
+        }
+
+        .hero-icon {
+            font-size: 56px;
+            margin-bottom: 24px;
+            user-select: none;
+        }
+
+        .terminal-snippet {
+            margin: 48px auto 0 auto;
+            background-color: var(--surface-soft);
+            border: 1px solid var(--hairline);
+            border-radius: 12px;
+            padding: 20px 24px;
+            font-family: var(--font-code);
+            font-size: 14px;
+            color: var(--charcoal);
+            max-width: 700px;
+            text-align: left;
+            overflow-x: auto;
+        }
+
+        .terminal-snippet::before {
+            content: "$";
+            color: var(--mute);
+            margin-right: 12px;
+        }
+
+        /* Sections */
+        .section {
+            padding: 64px 0;
+        }
+
+        /* Grid Layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 40px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+
+
+        /* Cards */
+        .card {
+            background-color: var(--surface-card);
+            border: 1px solid var(--hairline);
+            border-radius: 16px;
+            padding: 32px;
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--hairline-strong);
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        /* Comparison Table */
+        .comparison-wrapper {
+            margin-top: 40px;
+            border: 1px solid var(--hairline);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--hairline);
+            font-size: 15px;
+        }
+
+        th {
+            background-color: var(--surface-soft);
+            font-family: var(--font-display);
+            font-weight: 500;
+            color: var(--ink-deep);
+            font-size: 16px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .highlight-col {
+            background-color: rgba(0, 0, 0, 0.02);
+            font-weight: 500;
+            color: var(--ink-deep);
+        }
+
+        .check { color: #27c93f; font-weight: bold; }
+        .cross { color: var(--mute); }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--hairline);
+            padding: 40px 0;
+            text-align: center;
+            color: var(--mute);
+            font-size: 14px;
+            margin-top: 64px;
+        }
+
+        /* Responsive Media Queries */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .brand-header {
+                font-size: 52px;
+                margin-bottom: 24px;
+            }
+
+            .brand-sub {
+                font-size: 16px;
+                margin-left: 4px;
+                margin-bottom: 4px;
+            }
+
+            .lead {
+                font-size: 16px;
+                margin-bottom: 32px;
+            }
+
+            .comparison-wrapper {
+                border: 1px solid var(--hairline) !important;
+                border-radius: 12px !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+                padding-bottom: 4px; /* for scrollbar */
+            }
+
+            /* Custom Premium Scrollbar for Mobile Table */
+            .comparison-wrapper::-webkit-scrollbar {
+                height: 6px;
+            }
+            .comparison-wrapper::-webkit-scrollbar-track {
+                background: transparent;
+                margin: 0 16px;
+            }
+            .comparison-wrapper::-webkit-scrollbar-thumb {
+                background: var(--hairline-strong);
+                border-radius: 10px;
+            }
+            
+            table {
+                width: 100%;
+                min-width: 600px;
+            }
+            
+            th, td {
+                padding: 12px 16px;
+                font-size: 14px;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <div class="container">
+            <div class="brand-header">
+                ycrypt<span class="brand-sub">DNS</span>
+            </div>
+            <h1>The Network is the Adblocker.</h1>
+            <p class="lead">
+                ycrypt is a brutally fast, natively-compiled DNS sinkhole that kills ads, trackers, and malware <b>before they ever reach your device</b>. Zero telemetry. Zero browser overhead. Absolute network control.
+            </p>
+            <div class="cta-container">
+                <a href="/login" class="btn-pill">Log in to Dashboard</a>
+            </div>
+
+            <div class="terminal-snippet">
+                curl -s https://ycrypt.local/ca.crt | sudo cp /dev/stdin /usr/local/share/ca-certificates/ycrypt.crt && sudo update-ca-certificates
+            </div>
+        </div>
+    </div>
+
+    <div class="section surface-soft" style="background-color: var(--surface-soft); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);">
+        <div class="container">
+            <h2>Why DNS-Level Blocking?</h2>
+            <p>Traditional adblockers run as extensions inside your web browser. They consume your CPU, eat your RAM, and only protect that single browser instance. Mobile apps, smart TVs, and background telemetry bypass them entirely.</p>
+            
+            <p><b>ycrypt operates at the root of the network.</b> When an app or website tries to resolve the IP address of `adserver.com`, ycrypt intercepts the request. If the domain is malicious or an ad provider, ycrypt instantly drops the connection or serves a secure block page. The payload is never downloaded. Your bandwidth is saved. Your CPU never parses the tracking script.</p>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-icon">⚡</div>
+                    <h3>Zero Browser Overhead</h3>
+                    <p>No extensions to install. No JavaScript to parse. Web pages load significantly faster because ads and trackers are blocked at the DNS resolution layer in less than 2 milliseconds.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <h3>Protects the Whole Device</h3>
+                    <p>Because it operates as your native DNS provider, ycrypt protects every app on your phone, every smart device on your network, and every background process on your OS.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="container">
+            <h2>Under the Hood</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-icon">🦀</div>
+                    <h3>Rust Data Plane</h3>
+                    <p>Built completely in Rust. Uses lock-free <code>DashMaps</code> to store over 1.4 million blocklist rules with an entirely <b>O(1)</b> query complexity. Handles thousands of packets per second.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">👤</div>
+                    <h3>Profile Routing</h3>
+                    <p>Unlike Pi-Hole, ycrypt supports multi-tenant profiles. You can enable the Adult Content filter for your kids' iPad, but keep it unrestricted on your personal laptop. All on the same engine.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🛡️</div>
+                    <h3>HTTPS Interception</h3>
+                    <p>Blocked a secure site? ycrypt dynamically generates native TLS certificates on-the-fly to securely intercept the connection and serve a localized block page without breaking your browser.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="container">
+            <h2>The Comparison</h2>
+            <div class="comparison-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th class="highlight-col">ycrypt</th>
+                            <th>Browser Adblocker</th>
+                            <th>Public DNS (1.1.1.1)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-label="Feature">Blocks Ads & Trackers</td>
+                            <td data-label="ycrypt" class="highlight-col check">✓ Yes</td>
+                            <td data-label="Browser Adblocker" class="check">✓ Yes</td>
+                            <td data-label="Public DNS (1.1.1.1)" class="cross">✗ No</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Feature">Works across Mobile Apps</td>
+                            <td data-label="ycrypt" class="highlight-col check">✓ Yes</td>
+                            <td data-label="Browser Adblocker" class="cross">✗ No</td>
+                            <td data-label="Public DNS (1.1.1.1)" class="cross">✗ No</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Feature">CPU/RAM Overhead</td>
+                            <td data-label="ycrypt" class="highlight-col check">Zero (Network)</td>
+                            <td data-label="Browser Adblocker" class="cross">High (Browser)</td>
+                            <td data-label="Public DNS (1.1.1.1)" class="check">Zero</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Feature">Customized Per-Device Rules</td>
+                            <td data-label="ycrypt" class="highlight-col check">✓ Yes (Profiles)</td>
+                            <td data-label="Browser Adblocker" class="cross">✗ No</td>
+                            <td data-label="Public DNS (1.1.1.1)" class="cross">✗ No</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Feature">HTTPS Block Pages</td>
+                            <td data-label="ycrypt" class="highlight-col check">✓ Yes (Dynamic CA)</td>
+                            <td data-label="Browser Adblocker" class="cross">✗ No</td>
+                            <td data-label="Public DNS (1.1.1.1)" class="cross">✗ No</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Feature">CNAME Cloaking Defense</td>
+                            <td data-label="ycrypt" class="highlight-col check">✓ Yes (Deep-Block)</td>
+                            <td data-label="Browser Adblocker" class="cross">✗ No (usually)</td>
+                            <td data-label="Public DNS (1.1.1.1)" class="cross">✗ No</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" style="text-align: center; margin-bottom: 64px;">
+        <div class="container">
+            <h2>Ready to reclaim your network?</h2>
+            <p class="lead" style="margin-bottom: 32px;">Spin up a profile and point your devices to ycrypt today.</p>
+            <a href="/login" class="btn-pill">Enter Control Plane</a>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            ycrypt — The brutalist, documentation-first DNS sinkhole.
+        </div>
+    </footer>
+
+</body>
+</html>

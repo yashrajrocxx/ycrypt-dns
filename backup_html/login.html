@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ycrypt</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="auth-container">
+        <h1 class="brand-header" style="font-size: 38px; margin-bottom: 24px;">ycrypt<span class="brand-sub" style="font-size: 16px;">DNS</span></h1>
+        
+        <div class="card" style="padding: 40px 32px; text-align: left; box-shadow: 0 4px 24px rgba(0,0,0,0.02); margin-top: 8px;">
+            <p style="color: var(--ink-deep); font-weight: 600; font-size: 20px; margin-bottom: 8px; text-align: center;">Welcome</p>
+            <p style="color: var(--body); margin-bottom: 32px; text-align: center;">Sign in or create an account to continue.</p>
+            
+            <form id="authForm">
+                <div class="input-group" style="margin-bottom: 24px;">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" required placeholder="you@example.com">
+                </div>
+                
+                <div class="input-group" style="margin-bottom: 32px;">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="••••••••">
+                </div>
+                
+                <button type="submit" class="btn" id="submitBtn">Continue to Dashboard</button>
+                <p id="errorMsg" style="color: var(--terminal-red); font-size: 14px; margin-top: 16px; display: none; text-align: center;"></p>
+            </form>
+        </div>
+        
+        <p style="margin-top: 32px; font-size: 14px; color: var(--mute);">
+            ycrypt Secure Control Plane
+        </p>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

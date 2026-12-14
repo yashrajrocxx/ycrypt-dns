@@ -1,0 +1,22 @@
+{
+    "categories": {
+        "ads": [
+            "https://big.oisd.nl/domainswild",
+            "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/ultimate.txt"
+        ],
+        "adult": [
+            "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn/hosts"
+        ],
+        "social": [
+            "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/social/hosts"
+        ],
+        "gambling": [
+            "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/gambling/hosts"
+        ],
+        "malware": [
+            "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.txt"
+        ],
+        "shopping": [],
+        "other": []
+    }
+}

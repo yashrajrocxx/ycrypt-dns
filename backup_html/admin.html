@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - ycrypt</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="brand-header">ycrypt<span class="brand-sub">DNS</span> <span class="badge admin">Admin</span></div>
+            <div class="nav-links">
+                <a href="/static/dashboard.html" style="color: var(--body);">Back to Dashboard</a>
+                <a href="#" id="logoutBtn" style="color: var(--body);">Sign out</a>
+            </div>
+        </nav>
+
+        <div class="card" style="margin-bottom: 24px;">
+            <h2>User Management</h2>
+            <p style="color: var(--body); margin-bottom: 24px;">Manage all users, their security filters, and custom domain overrides.</p>
+            
+            <div id="usersList">
+                <!-- Users will be populated here -->
+            </div>
+        </div>
+        <div class="card" style="margin-bottom: 24px;">
+            <h2>Connected Devices</h2>
+            <p style="color: var(--body); margin-bottom: 24px;">Real-time network discovery. Assign names to IPs to lock them to specific Profiles.</p>
+            
+            <div id="devicesList">
+                <!-- Devices will be populated here -->
+            </div>
+        </div>
+
+    </div>
+    
+    <script>
+        const token = localStorage.getItem("token");
+        if (!token) window.location.href = "/";
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.clear();
+            window.location.href = "/";
+        });
+
+        let globalState = null;
+
+        const CATEGORIES = [
+            { name: 'Ads & Trackers', mask: 1 },
+            { name: 'Adult / NSFW', mask: 2 },
+            { name: 'Malware', mask: 4 },
+            { name: 'Gambling', mask: 8 },
+            { name: 'Social Media', mask: 16 },
+            { name: 'Shopping', mask: 32 },
+            { name: 'Other', mask: 64 }
+        ];
+
+        async function loadAdminData() {
+            try {
+                // Load Full State
+                const res = await fetch("/api/admin/full_state", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (res.status === 403 || res.status === 401) {
+                    alert("Unauthorized access. Redirecting to login.");
+                    localStorage.clear();
+                    window.location.href = "/login";
+                    return;
+                }
+                const activeRes = await fetch("/api/admin/active_devices", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                let activeIps = {};
+                if (activeRes.ok) {
+                    activeIps = await activeRes.json();
+                    if (activeIps.error) {
+                        alert("Backend Error: " + activeIps.error);
+                        activeIps = {};
+                    }
+                } else {
+                    alert(`Failed to fetch active devices. Python Server returned HTTP ${activeRes.status}. Please make sure you restarted the Python server!`);
+                }
+                
+                globalState = await res.json();
+                renderDevices(activeIps);
+                renderUsers();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderUsers() {
+            const container = document.getElementById("usersList");
+            container.innerHTML = "";
+
+            globalState.users.forEach(u => {
+                // Find profile
+                const profile = globalState.profiles.find(p => p.user_id === u.id) || { id: "none", category_bitmask: 0 };
+                const p_id = profile.id;
+                
+                // Find overrides
+                const overrides = globalState.overrides.filter(o => o.profile_id === p_id);
+
+                const card = document.createElement("div");
+                card.className = "list-group";
+                card.style.marginBottom = "16px";
+                card.style.padding = "16px";
+                
+                let togglesHtml = CATEGORIES.map(c => {
+                    const isChecked = (profile.category_bitmask & c.mask) !== 0;
+                    return `
+                        <div style="display:flex; justify-content:space-between; margin-bottom:12px; align-items:center; font-family: ui-sans-serif; font-size: 14px;">
+                            <span style="color: var(--charcoal);">${c.name}</span>
+                            <label class="switch">
+                                <input type="checkbox" onchange="updateToggle('${p_id}', ${c.mask}, this.checked)" ${isChecked ? 'checked' : ''}>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    `;
+                }).join("");
+
+                let overridesHtml = overrides.map(o => `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-family: ui-monospace; font-size:13px; align-items: center; background: var(--surface-soft); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--hairline);">
+                        <span><span class="badge" style="padding:2px 8px; font-size:11px; border-radius: 9999px; font-family: ui-sans-serif; background: ${o.action === 'block' ? 'var(--charcoal)' : 'var(--canvas)'}; color: ${o.action === 'block' ? 'var(--on-primary)' : 'var(--ink)'}; border: 1px solid ${o.action === 'block' ? 'transparent' : 'var(--hairline-strong)'}; margin-right: 8px;">${o.action.toUpperCase()}</span> ${o.domain}</span>
+                        <a href="#" style="color:var(--body); text-decoration: none; font-family: ui-sans-serif; font-size: 12px;" onclick="deleteOverride(${o.id})">Remove</a>
+                    </div>
+                `).join("");
+
+                card.innerHTML = `
+                    <div style="display:flex; flex-wrap:wrap; gap: 12px; justify-content:space-between; align-items:flex-start; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--hairline);">
+                        <div>
+                            <div style="font-family: 'SF Pro Rounded', ui-rounded, sans-serif; font-weight: 600; font-size: 20px; color: var(--ink-deep);">${u.email} ${u.is_admin ? '<span class="badge admin" style="background: var(--ink-deep); color: var(--on-primary); padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500; font-family: ui-sans-serif; vertical-align: middle; margin-left: 8px;">Admin</span>' : ''}</div>
+                            <div class="mono" style="font-size: 13px; margin-top: 4px; color:var(--body); font-family: ui-monospace;">Profile ID: ${p_id}</div>
+                        </div>
+                        <div style="display:flex; gap: 8px;">
+                            <button class="btn btn-outline" style="border-radius: 9999px; padding: 6px 16px; font-size: 14px; font-weight: 500;" onclick="resetPassword('${u.id}', '${u.email}')">Reset Password</button>
+                            <button class="btn btn-outline" style="border-radius: 9999px; padding: 6px 16px; font-size: 14px; font-weight: 500; color: var(--terminal-red); border-color: rgba(255,95,86,0.3);" onclick="deleteUser('${u.id}', '${u.email}')">Delete</button>
+                        </div>
+                    </div>
+                    
+                    <div style="display:flex; flex-wrap:wrap; gap:32px;">
+                        <div style="flex:1; min-width: 250px;">
+                            <h4 style="margin-bottom:16px; font-size:16px; font-family: 'SF Pro Rounded'; font-weight: 600;">Security Filters</h4>
+                            <div style="background: var(--surface-soft); padding: 16px; border-radius: 12px; border: 1px solid var(--hairline);">
+                                ${togglesHtml}
+                            </div>
+                        </div>
+                        <div style="flex:1; min-width: 250px;">
+                            <h4 style="margin-bottom:16px; font-size:16px; font-family: 'SF Pro Rounded'; font-weight: 600;">Custom Overrides</h4>
+                            <div style="margin-bottom:16px;">${overridesHtml || '<div style="color:var(--body); font-size:14px; padding: 12px; background: var(--surface-soft); border-radius: 8px; text-align: center; border: 1px dashed var(--hairline-strong);">No overrides configured</div>'}</div>
+                            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                                <input type="text" id="domain_${p_id}" placeholder="example.com" class="mono" style="flex:1; min-width:150px; padding:8px 16px; font-size:14px; border-radius: 9999px; border: 1px solid var(--hairline-strong);">
+                                <select id="action_${p_id}" style="padding:8px 16px; border-radius: 9999px; border: 1px solid var(--hairline-strong); font-family: ui-sans-serif; background: var(--surface-card);">
+                                    <option value="block">Block</option>
+                                    <option value="allow">Allow</option>
+                                </select>
+                                <button class="btn" style="background: var(--ink-deep); color: var(--on-primary); border-radius: 9999px; padding:8px 20px; font-weight: 500;" onclick="addOverride('${p_id}')">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function updateToggle(profileId, mask, isChecked) {
+            const profile = globalState.profiles.find(p => p.id === profileId);
+            if (!profile) return;
+            
+            if (isChecked) {
+                profile.category_bitmask |= mask;
+            } else {
+                profile.category_bitmask &= ~mask;
+            }
+
+            await fetch(`/profiles/${profileId}/categories?bitmask=${profile.category_bitmask}`, {
+                method: "PUT",
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+        }
+
+        async function addOverride(profileId) {
+            const domain = document.getElementById(`domain_${profileId}`).value;
+            const action = document.getElementById(`action_${profileId}`).value;
+            if (!domain) return;
+
+            await fetch("/api/overrides", {
+                method: "POST",
+                headers: { 
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}` 
+                },
+                body: JSON.stringify({ profile_id: profileId, domain, action })
+            });
+            loadAdminData();
+        }
+
+        async function deleteOverride(overrideId) {
+            await fetch(`/api/overrides/${overrideId}`, { 
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${token}` }
+            });
+            loadAdminData();
+        }
+
+        async function deleteUser(userId, email) {
+            if(!confirm(`WARNING: This will permanently delete ${email}, their profiles, filters, overrides, and connected devices. Are you absolutely sure?`)) return;
+            
+            try {
+                const res = await fetch(`/api/admin/users/${userId}`, {
+                    method: "DELETE",
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                
+                if (res.ok) {
+                    loadAdminData();
+                } else {
+                    const data = await res.json();
+                    alert(data.detail || "Failed to delete user.");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function resetPassword(userId, email) {
+            const newPass = prompt(`Enter new password for ${email}:`);
+            if (!newPass) return;
+            
+            const res = await fetch(`/api/admin/users/${userId}/password`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ new_password: newPass })
+            });
+            if (res.ok) {
+                alert("Password reset successfully.");
+            } else {
+                alert("Failed to reset password.");
+            }
+        }
+
+        async function assignDevice(ip_address) {
+            const name = prompt(`Enter a friendly name for device at ${ip_address} (e.g. Living Room TV):`);
+            if (!name) return;
+            
+            // Build profile options dropdown
+            let options = globalState.profiles.map(p => {
+                let userEmail = globalState.users.find(u => u.id === p.user_id)?.email || "Unknown";
+                return `[${p.id}] ${userEmail}`;
+            }).join("\n");
+            
+            const profile_id = prompt(`Enter the Profile ID to assign to ${name}:\nAvailable Profiles:\n${options}`);
+            if (!profile_id) return;
+            
+            try {
+                const res = await fetch("/api/admin/devices", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+                    body: JSON.stringify({ ip_address, name, profile_id })
+                });
+                if (res.ok) {
+                    loadAdminData();
+                } else {
+                    alert("Failed to assign device");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function removeDevice(id) {
+            if(!confirm("Remove this device mapping?")) return;
+            try {
+                const res = await fetch(`/api/admin/devices/${id}`, {
+                    method: "DELETE",
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if(res.ok) {
+                    loadAdminData();
+                }
+            } catch(err) {
+                console.error(err);
+            }
+        }
+
+        function renderDevices(activeIps) {
+            const container = document.getElementById("devicesList");
+            container.innerHTML = "";
+            
+            // Merge static mapped devices from db with dynamic active IPs from Rust
+            const devicesDb = globalState.devices || [];
+            let allIps = new Set([...Object.keys(activeIps), ...devicesDb.map(d => d.ip_address)]);
+            
+            let html = `<div style="display: flex; flex-direction: column; gap: 8px;">`;
+            
+            const now = Math.floor(Date.now() / 1000);
+            
+            if (allIps.size === 0) {
+                html += `<div style="padding: 32px; text-align: center; color: var(--mute); font-family: ui-sans-serif;">No devices discovered on network yet.</div>`;
+            }
+            
+            Array.from(allIps).forEach(ip => {
+                let dbRecord = devicesDb.find(d => d.ip_address === ip);
+                let rustRecord = activeIps[ip];
+                
+                let is_active = false;
+                let queries = 0;
+                let current_profile = "Default";
+                
+                if (rustRecord) {
+                    current_profile = rustRecord.profile_id;
+                    queries = rustRecord.query_count;
+                    if (now - rustRecord.last_seen < 300) { // Active in last 5 minutes
+                        is_active = true;
+                    }
+                }
+                
+                if (dbRecord) {
+                    current_profile = dbRecord.profile_id; // DB mapping overrides
+                }
+                
+                let statusBadge = is_active ? 
+                    `<div style="width: 8px; height: 8px; border-radius: 50%; background: var(--terminal-green); box-shadow: 0 0 0 2px rgba(39,201,63,0.2);"></div>` : 
+                    `<div style="width: 8px; height: 8px; border-radius: 50%; background: var(--hairline-strong);"></div>`;
+                    
+                let nameDisplay = dbRecord ? `<div style="font-weight: 500; color: var(--ink-deep);">${dbRecord.name}</div>` : `<div style="color: var(--body); font-style: italic;">Unknown Device</div>`;
+                
+                let actions = dbRecord ? 
+                    `<button class="btn btn-outline" style="border-radius: 9999px; padding: 4px 12px; font-size: 13px;" onclick="removeDevice(${dbRecord.id})">Unmap</button>` :
+                    `<button class="btn" style="background: var(--surface-soft); color: var(--ink); border: 1px solid var(--hairline-strong); border-radius: 9999px; padding: 4px 12px; font-size: 13px; font-weight: 500;" onclick="assignDevice('${ip}')">Assign Profile</button>`;
+                
+                html += `
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px; background: var(--surface-soft); border: 1px solid var(--hairline); border-radius: 12px;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        ${statusBadge}
+                        <div>
+                            ${nameDisplay}
+                            <div class="mono" style="font-size: 13px; color: var(--body); margin-top: 4px;">${ip}</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 32px;">
+                        <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                            <div style="font-size: 12px; color: var(--mute); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Profile</div>
+                            <div class="mono" style="font-size: 14px; color: var(--ink-deep);">${current_profile}</div>
+                        </div>
+                        <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; width: 60px;">
+                            <div style="font-size: 12px; color: var(--mute); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">Queries</div>
+                            <div style="font-size: 14px; color: var(--charcoal);">${queries}</div>
+                        </div>
+                        <div>
+                            ${actions}
+                        </div>
+                    </div>
+                </div>`;
+            });
+            
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        loadAdminData();
+    </script>
+</body>
+</html>

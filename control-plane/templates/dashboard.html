@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ycrypt</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="brand-header">ycrypt<span class="brand-sub">DNS</span></div>
+            <div class="nav-links">
+                <span id="userEmail" class="mono"></span>
+                <a href="/static/admin.html" id="adminLink" style="display: none; color: var(--terminal-red);">Admin Panel</a>
+                <a href="#" id="logoutBtn" style="color: var(--body);">Sign out</a>
+            </div>
+        </nav>
+
+        <div id="profileSection" style="display: none;">
+            <div class="card">
+                <h2>Setup Guide</h2>
+                <p style="color: var(--body); margin-bottom: 24px;">Configure your devices to connect directly to your profile.</p>
+
+                <div style="margin-bottom: 16px;">
+                    <div style="font-weight: 500; margin-bottom: 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--body);">Android Private DNS (DoT)</div>
+                    <div style="background: var(--surface-soft); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--hairline); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
+                        <span class="mono" id="dotEndpoint" style="word-break: break-all;"></span>
+                        <button class="btn btn-outline" style="width: auto; padding: 4px 12px; font-size: 14px; flex-shrink: 0;" onclick="navigator.clipboard.writeText(document.getElementById('dotEndpoint').innerText)">Copy</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="font-weight: 500; margin-bottom: 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--body);">Browsers & Routers (DoH)</div>
+                    <div style="background: var(--surface-soft); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--hairline); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
+                        <span class="mono" id="dohEndpoint" style="word-break: break-all;"></span>
+                        <button class="btn btn-outline" style="width: auto; padding: 4px 12px; font-size: 14px; flex-shrink: 0;" onclick="navigator.clipboard.writeText(document.getElementById('dohEndpoint').innerText)">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Filters</h3>
+                <p style="color: var(--body); margin-bottom: 24px;">Toggle which categories should be blocked on your network.</p>
+                
+                <div class="toggle-row">
+                    <div>
+                        <div class="toggle-label">Ads & Trackers</div>
+                        <div class="toggle-desc">Blocks analytics, telemetry, and advertising networks.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="catAd" value="1"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <div class="toggle-label">Adult Content</div>
+                        <div class="toggle-desc">Blocks pornography and explicit content.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="catPorn" value="2"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <div class="toggle-label">Malware & Phishing</div>
+                        <div class="toggle-desc">Blocks known malicious domains and scams.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="catMalware" value="4"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <div class="toggle-label">Gambling</div>
+                        <div class="toggle-desc">Blocks online casinos and betting sites.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="catGambling" value="8"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <div class="toggle-label">Social Media</div>
+                        <div class="toggle-desc">Blocks Facebook, Twitter, Instagram, TikTok, etc.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="catSocial" value="16"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <div class="toggle-label">Shopping</div>
+                        <div class="toggle-desc">Blocks e-commerce and retail sites.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="catShopping" value="32"><span class="slider"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <div class="toggle-label">Other/Misc</div>
+                        <div class="toggle-desc">Blocks miscellaneous unclassified distractions.</div>
+                    </div>
+                    <label class="switch"><input type="checkbox" id="catOther" value="64"><span class="slider"></span></label>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Custom Rules</h3>
+                <p style="color: var(--body); margin-bottom: 24px;">Override the global filters for specific domains.</p>
+                
+                <form id="overrideForm" style="display: flex; gap: 12px; margin-bottom: 24px;">
+                    <input type="text" id="domainInput" placeholder="example.com" required style="flex-grow: 1;">
+                    <select id="actionInput" style="padding: 12px; border: 1px solid var(--hairline-strong); border-radius: 8px; font-family: ui-sans-serif; background: var(--surface-card);">
+                        <option value="block">Block</option>
+                        <option value="allow">Allow</option>
+                    </select>
+                    <button type="submit" class="btn" style="width: auto;">Add</button>
+                </form>
+                
+                <ul class="list-group" id="overrideList">
+                    <!-- Overrides will be populated here -->
+                </ul>
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
